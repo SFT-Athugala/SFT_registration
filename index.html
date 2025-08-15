@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Class Registration</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f5f5f5; padding: 20px; }
+  .container { max-width: 500px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+  .step { display: none; }
+  .step.active { display: block; }
+  input, select, button { width: 100%; padding: 10px; margin: 10px 0; border-radius: 5px; border: 1px solid #ccc; }
+  button { background: #007bff; color: white; border: none; cursor: pointer; }
+  button:hover { background: #0056b3; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>පාසල් පන්ති ලියාපදිංචිය</h2>
+
+  <div class="step active" id="step1">
+    <label>නම</label>
+    <input type="text" id="name" required>
+    <label>පාසල</label>
+    <input type="text" id="school" required>
+    <button onclick="nextStep(1)">ඊළඟ</button>
+  </div>
+
+  <div class="step" id="step2">
+    <label>A/L වර්ෂය</label>
+    <select id="year">
+      <option value="2027">2027</option>
+      <option value="2026">2026</option>
+    </select>
+    <button onclick="nextStep(2)">ඊළඟ</button>
+  </div>
+
+  <div class="step" id="step3">
+    <label>දුරකථන අංකය</label>
+    <input type="text" id="phone" required>
+    <button onclick="nextStep(3)">ඊළඟ</button>
+  </div>
+
+  <div class="step" id="step4">
+    <label>පන්තියට සහභාගී වීම</label>
+    <select id="classType">
+      <option value="online">Online</option>
+      <option value="offline">Offline</option>
+    </select>
+    <button onclick="submitForm()">Submit</button>
+  </div>
+
+  <div id="success" class="step">
+    <h3>ඔබේ ලියාපදිංචිය සාර්ථකයි!</h3>
+    <p><a id="whatsappLink" href="#" target="_blank">Join WhatsApp Group</a></p>
+    <button onclick="downloadCSV()">CSV ලෙස download කරන්න</button>
+  </div>
+</div>
+
+<script>
+let entries = [];
+
+function nextStep(currentStep){
+    document.getElementById('step'+currentStep).classList.remove('active');
+    document.getElementById('step'+(currentStep+1)).classList.add('active');
+}
+
+function submitForm(){
+    let name = document.getElementById('name').value.trim();
+    let school = document.getElementById('school').value.trim();
+    let year = document.getElementById('year').value;
+    let phone = document.getElementById('phone').value.trim();
+    let classType = document.getElementById('classType').value;
+
+    // Single submission per phone
+    if(entries.some(e => e.phone === phone)){
+        alert("මෙම දුරකථන අංකයට පෙර ලියාපදිංචි වී ඇත.");
+        return;
+    }
+
+    let entry = { name, school, year, phone, classType };
+    entries.push(entry);
+
+    // WhatsApp group redirect links
+    let waLink = classType === 'online' 
+        ? 'https://chat.whatsapp.com/ONLINEGROUPLINK' 
+        : 'https://chat.whatsapp.com/OFFLINEGROUPLINK';
+    
+    document.getElementById('whatsappLink').href = waLink;
+
+    // Show success
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById('success').classList.add('active');
+}
+
+function downloadCSV(){
+    if(entries.length === 0) return alert("CSV එකට ඇතුළත් දත්ත නැත!");
+    let csvContent = "data:text/csv;charset=utf-8,Name,School,Year,Phone,ClassType\n";
+    entries.forEach(e => {
+        csvContent += `${e.name},${e.school},${e.year},${e.phone},${e.classType}\n`;
+    });
+    let encodedUri = encodeURI(csvContent);
+    let link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "students.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+</script>
+</body>
+</html>
